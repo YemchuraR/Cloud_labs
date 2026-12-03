@@ -4,4 +4,4 @@
 *.tfstate
 *.tfstate.*
 __pycache__/
-.venv/
+.venv/.vscode/
