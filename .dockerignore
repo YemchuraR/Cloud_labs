@@ -1,0 +1,7 @@
+.env
+.git
+terraform
+db
+__pycache__
+.venv
+*.md
