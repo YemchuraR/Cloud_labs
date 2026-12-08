@@ -2,13 +2,14 @@ FROM python:3.12-slim-bookworm
 
 WORKDIR /code
 
-# залежності окремим шаром, до коду (кеш шарів)
+# dependencies in a separate layer, before the code (layer cache)
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
+COPY db ./db
 
-# не від root
+# run as non-root
 RUN useradd --create-home appuser
 USER appuser
 
