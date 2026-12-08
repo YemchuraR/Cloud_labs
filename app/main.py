@@ -72,10 +72,29 @@ def health():
     return {"status": "ok"}
 
 
+# Клієнти 
 @app.get("/customers")
-def list_customers():
+def list_customers(limit: int = 50):
+    limit = max(1, min(limit, 200))
     with get_conn() as conn, conn.cursor() as cur:
-        cur.execute("SELECT * FROM customers ORDER BY customer_id")
+        cur.execute("SELECT * FROM customers ORDER BY customer_id DESC LIMIT %s", (limit,))
+        return cur.fetchall()
+
+
+@app.get("/customers/{customer_id}")
+def get_customer(customer_id: int):
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute("SELECT * FROM customers WHERE customer_id = %s", (customer_id,))
+        row = cur.fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Customer not found")
+    return row
+
+
+@app.get("/customers/{customer_id}/accounts")
+def get_customer_accounts(customer_id: int):
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute("SELECT * FROM accounts WHERE customer_id = %s", (customer_id,))
         return cur.fetchall()
 
 
@@ -93,8 +112,20 @@ def create_customer(c: CustomerIn):
         raise HTTPException(status_code=409, detail="Email or phone already exists")
 
 
+# Рахунки 
 @app.get("/accounts")
-def list_accounts():
+def list_accounts(limit: int = 50):
+    limit = max(1, min(limit, 200))
     with get_conn() as conn, conn.cursor() as cur:
-        cur.execute("SELECT * FROM accounts ORDER BY account_id")
+        cur.execute("SELECT * FROM accounts ORDER BY account_id LIMIT %s", (limit,))
         return cur.fetchall()
+
+
+@app.get("/accounts/{account_id}")
+def get_account(account_id: int):
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute("SELECT * FROM accounts WHERE account_id = %s", (account_id,))
+        row = cur.fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Account not found")
+    return row
