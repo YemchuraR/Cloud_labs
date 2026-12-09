@@ -1,0 +1,13 @@
+{
+  "target_url": "",
+  "api_key": "",
+  "run_seconds": 0,
+  "log_interval_seconds": 5,
+  "anomaly_rate": 0.01,
+  "workers": 32,
+  "sensors": [
+    {"sensor_id": "temp-01", "sensor_type": "temperature", "unit": "°C", "interval_ms": 50, "min": 15, "max": 30, "lat": 49.8397, "lon": 24.0297},
+    {"sensor_id": "hum-01", "sensor_type": "humidity", "unit": "%", "interval_ms": 80, "min": 30, "max": 80, "lat": 49.8419, "lon": 24.0315},
+    {"sensor_id": "light-01", "sensor_type": "light", "unit": "lx", "interval_ms": 100, "min": 0, "max": 1000, "lat": 49.8383, "lon": 24.0232}
+  ]
+}
