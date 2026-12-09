@@ -39,7 +39,7 @@ resource "aws_ecr_repository" "app" {
 resource "terraform_data" "image" {
   triggers_replace = [var.image_tag, aws_ecr_repository.app.repository_url]
 
-    provisioner "local-exec" {
+  provisioner "local-exec" {
     interpreter = ["PowerShell", "-Command"]
     command     = <<-EOT
       $pw = aws ecr get-login-password --region ${var.region}
@@ -61,10 +61,10 @@ resource "aws_security_group" "app" {
   vpc_id      = data.aws_vpc.default.id
 
   ingress {
-    from_port   = 8080
-    to_port     = 8080
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    from_port       = 8080
+    to_port         = 8080
+    protocol        = "tcp"
+    security_groups = [aws_security_group.alb.id]
   }
 
   egress {
@@ -156,6 +156,11 @@ resource "aws_iam_role_policy_attachment" "task_execution" {
 
 resource "aws_ecs_cluster" "main" {
   name = "bank-lab"
+
+  setting {
+    name  = "containerInsights"
+    value = "enabled"
+  }
 }
 
 resource "aws_ecs_task_definition" "app" {
@@ -193,11 +198,12 @@ resource "aws_ecs_task_definition" "app" {
 }
 
 resource "aws_ecs_service" "app" {
-  name            = "bank-api"
-  cluster         = aws_ecs_cluster.main.id
-  task_definition = aws_ecs_task_definition.app.arn
-  desired_count   = 1
-  launch_type     = "FARGATE"
+  name                              = "bank-api"
+  cluster                           = aws_ecs_cluster.main.id
+  task_definition                   = aws_ecs_task_definition.app.arn
+  desired_count                     = 1
+  launch_type                       = "FARGATE"
+  health_check_grace_period_seconds = 90
 
   network_configuration {
     subnets          = data.aws_subnets.default.ids
@@ -205,8 +211,19 @@ resource "aws_ecs_service" "app" {
     assign_public_ip = true
   }
 
+  load_balancer {
+    target_group_arn = aws_lb_target_group.app.arn
+    container_name   = "api"
+    container_port   = 8080
+  }
+
   depends_on = [
     terraform_data.image,
     aws_iam_role_policy_attachment.task_execution,
+    aws_lb_listener.http,
   ]
+
+  lifecycle {
+    ignore_changes = [desired_count]
+  }
 }

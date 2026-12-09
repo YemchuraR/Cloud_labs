@@ -1,0 +1,37 @@
+﻿execution: local
+script: loadtest/script.js
+scenarios: (100.00%) 1 scenario, 30 max VUs, 10m30s max duration (incl. graceful stop):
+- default: Up to 30 looping VUs for 10m0s over 3 stages (gracefulRampDown: 30s, gracefulStop: 30s)
+
+THRESHOLDS
+  http_req_failed
+  ✓ 'rate<0.05' rate=0.00%
+
+TOTAL RESULTS
+  checks_total.......: 74525  124.11056/s
+  checks_succeeded...: 99.99% 74523 out of 74525
+  checks_failed......: 0.00%  2 out of 74525
+  ✓ create 201
+  ✓ GET /customers 200
+  ✗ GET /customers/{id} 200 (99% — ✓ 20324 / ✗ 1)
+  ✓ GET /customers/{id}/accounts 200
+  ✗ GET /accounts 200 (99% — ✓ 13549 / ✗ 1)
+  ✓ GET /accounts/{id} 200
+
+HTTP
+  http_req_duration..............: avg=172.66ms med=170.73ms p(95)=366.79ms p(99)=416.11ms max=748.75ms
+    { expected_response:true }...: avg=172.67ms med=170.74ms p(95)=366.79ms p(99)=416.12ms max=748.75ms
+  http_req_failed................: 0.00% 2 out of 74525
+  http_reqs......................: 74525 124.11056/s
+
+EXECUTION
+  iteration_duration.............: avg=2s       med=1.7s     p(95)=3.56s    p(99)=3.7s     max=4s
+  iterations.....................: 6775  11.282778/s
+  vus............................: 1     min=1          max=30
+  vus_max........................: 30    min=30         max=30
+
+NETWORK
+  data_received..................: 79 MB 131 kB/s
+  data_sent......................: 10 MB 17 kB/s
+
+running (10m00.5s), 00/30 VUs, 6775 complete and 0 interrupted iterations

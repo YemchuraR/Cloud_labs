@@ -20,7 +20,7 @@ variable "db_name" {
 
 variable "image_tag" {
   type    = string
-  default = "v1"
+  default = "v2"
 }
 
 # Optional: your IP address, to connect to the DB directly and show the data
