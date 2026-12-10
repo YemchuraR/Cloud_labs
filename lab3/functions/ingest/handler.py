@@ -1,4 +1,5 @@
 import base64
+import math
 import json
 import os
 from datetime import datetime
@@ -35,7 +36,7 @@ def validate_payload(data: object) -> str | None:
         return f"Field 'sensor_type' must be one of: {', '.join(sorted(ALLOWED_TYPES))}"
 
     val = data["value"]
-    if not isinstance(val, (int, float)) or isinstance(val, bool):
+    if not isinstance(val, (int, float)) or isinstance(val, bool) or not math.isfinite(val):
         return "Field 'value' must be a number"
 
     if not isinstance(data["unit"], str) or not data["unit"].strip():

@@ -9,3 +9,23 @@ variable "project_prefix" {
   type        = string
   default     = "iot-lab3"
 }
+variable "db_username" {
+  type    = string
+  default = "iotadmin"
+}
+
+variable "db_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "db_name" {
+  type    = string
+  default = "iot"
+}
+
+# Необов'язково: твоя IP-адреса, щоб підключитись до бази й показати дані
+variable "my_ip" {
+  type    = string
+  default = ""
+}

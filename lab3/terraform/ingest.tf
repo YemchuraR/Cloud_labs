@@ -5,8 +5,13 @@ resource "random_password" "api_key" {
 
 resource "aws_sqs_queue" "telemetry" {
   name                       = "${var.project_prefix}-telemetry-queue"
-  visibility_timeout_seconds = 60
+  visibility_timeout_seconds = 150
   message_retention_seconds  = 86400
+
+  redrive_policy = jsonencode({
+    deadLetterTargetArn = aws_sqs_queue.dlq.arn
+    maxReceiveCount     = 5
+  })
 }
 
 data "archive_file" "ingest_zip" {

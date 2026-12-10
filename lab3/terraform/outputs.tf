@@ -13,3 +13,10 @@ output "sqs_queue_url" {
   description = "URL of the SQS telemetry queue"
   value       = aws_sqs_queue.telemetry.url
 }
+output "db_endpoint" {
+  value = aws_db_instance.iot.address
+}
+
+output "dlq_url" {
+  value = aws_sqs_queue.dlq.url
+}
